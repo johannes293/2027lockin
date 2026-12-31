@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0f12">
+<title>Atelier — Life Dashboard</title>
+<style>
+:root{
+  --bg:#0d0f12;--panel:#16191f;--panel2:#1c2129;--line:#2a303a;
+  --text:#edf1f4;--muted:#929ba7;--green:#10b981;--amber:#f59e0b;
+  --red:#fb7185;--blue:#8da9c7;--radius:20px;--shadow:0 16px 40px #0005;
+}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -20%,#26323a 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:25px 16px;border-right:1px solid #ffffff0d;background:#101318d9;backdrop-filter:blur(16px);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 28px;font-weight:750;letter-spacing:.08em}
+.brand-mark{height:34px;width:34px;border-radius:12px;background:linear-gradient(135deg,#10b981,#416b69);display:grid;place-items:center;color:#07140f;font-weight:900}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.22em;font-weight:600}
+.nav-label{color:#65707c;font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:10px 12px}
+.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:#9da6b1;padding:12px;border-radius:12px;transition:.2s}
+.nav button:hover{background:#ffffff0a;color:white}.nav button.active{background:#10b98118;color:#b9f5df;box-shadow:inset 2px 0 var(--green)}
+.nav .ico{width:20px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;padding:14px 12px;color:#77818d;font-size:11px;border-top:1px solid var(--line)}
+main{max-width:1600px;width:100%;margin:auto;padding:32px clamp(18px,3vw,48px) 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--green);text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.15;margin:6px 0 0;letter-spacing:-.04em}
+.top-actions{display:flex;gap:10px;align-items:center}.date-chip,.icon-btn{border:1px solid var(--line);background:#171b21;border-radius:12px;padding:10px 13px;color:#bac2cb}
+.btn{border:0;border-radius:12px;background:var(--green);color:#06140e;padding:11px 16px;font-weight:750;box-shadow:0 6px 20px #10b98120}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.secondary{background:#252c34;color:#e5eaf0;box-shadow:none;border:1px solid #343c47}.btn.warn{background:var(--amber);color:#211605}.btn.small{padding:7px 10px;font-size:12px;border-radius:9px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.card{background:linear-gradient(145deg,#1a1f26,#14171d);border:1px solid #ffffff0c;border-radius:var(--radius);padding:19px;box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.card-title{font-size:12px;color:#aab3bd;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.metric{font-size:30px;font-weight:750;letter-spacing:-.05em;margin:4px 0}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.stat-foot{font-size:11px;color:#8f9aa5}.green{color:var(--green)}.amber{color:var(--amber)}
+.dashboard-grid{grid-template-columns:1.2fr 1fr 1fr;align-items:stretch}.span2{grid-column:span 2}
+.hero{background:linear-gradient(120deg,#202a31,#1b2429 55%,#1a2828);position:relative;overflow:hidden;min-height:180px}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-50px;top:-95px;background:radial-gradient(circle,#10b98133,transparent 68%)}
+.hero h2{font-family:Georgia,serif;font-size:25px;font-weight:400;margin:8px 0}.hero p{color:#aab8bc;max-width:460px;margin:0}
+.hero .quote{font-size:11px;color:#6faaa0;letter-spacing:.13em;text-transform:uppercase}
+.progress{height:7px;background:#303740;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{height:100%;display:block;background:linear-gradient(90deg,#0e9f75,#55d6a6);border-radius:20px}
+.task-list{display:grid;gap:9px}.task{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;background:#ffffff05;border:1px solid #ffffff08;border-radius:12px}
+.task input{accent-color:var(--green);width:17px;height:17px;margin-top:2px}.task.done .task-text{text-decoration:line-through;color:#68727e}.task-text{flex:1}.task small{display:block;color:#78838f;font-size:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:4px 8px;background:#10b98118;color:#71dcb4;font-size:10px;font-weight:700}
+.pill.amber{background:#f59e0b18;color:#f5bf64}.pill.gray{background:#ffffff0c;color:#a6afb9}
+.list{display:grid;gap:9px}.list-row{display:flex;align-items:center;gap:12px;padding:11px;background:#ffffff05;border-radius:12px;border:1px solid #ffffff08}.list-row .grow{flex:1;min-width:0}.list-row strong{display:block;font-size:13px}.list-row small{color:var(--muted);font-size:11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.dot.amber{background:var(--amber)}
+.page{display:none}.page.active{display:block}.section-grid{grid-template-columns:1.1fr .9fr}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+label{display:grid;gap:6px;color:#aeb7c1;font-size:11px}input,select,textarea{width:100%;background:#10141a;border:1px solid #303844;border-radius:10px;padding:10px 11px;color:#eef2f5;min-width:0}input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}input[type=range]{padding:0;accent-color:var(--green)}
+.form-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #ffffff0c;font-size:12px}th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#818c98}td{color:#d8dfe5}
+.icon-action{border:1px solid #ffffff12;background:#ffffff08;border-radius:8px;padding:5px 8px;color:#b6c0c9}.icon-action:hover{border-color:var(--green);color:var(--green)}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(125px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.day{background:#15191f;border:1px solid #ffffff0d;border-radius:15px;padding:11px;min-height:250px;min-width:125px}.day.today{border-color:#10b98170;background:linear-gradient(180deg,#10251f,#15191f 42%)}
+.day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.day-head strong{font-size:12px}.day-head small{color:#82909b;font-size:10px}
+.event{background:#222a31;border-left:3px solid var(--green);padding:9px;border-radius:9px;margin-bottom:8px;font-size:11px;touch-action:pan-y}.event.exam{border-left-color:var(--amber)}.event .ev-title{font-weight:700;display:block;margin-bottom:3px}.event .ev-meta{font-size:10px;color:#a3adb7}.event-actions{display:flex;gap:5px;margin-top:7px}.event-actions button{font-size:9px;padding:4px 6px}
+.water-row{display:flex;gap:8px;flex-wrap:wrap}.glass{width:36px;height:44px;border:1px solid #40505a;border-radius:5px 5px 10px 10px;background:linear-gradient(to top,#10b981 0%,#10b981 var(--fill,0%),#1c232a var(--fill,0%));position:relative}.glass:after{content:"";position:absolute;left:5px;right:5px;top:5px;height:1px;background:#ffffff25}
+.checkline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff0a}.checkline span{flex:1}
+.ring{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--value,0%),#303740 0);position:relative}.ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#171b21}.ring strong{position:relative;font-size:19px}
+.empty{padding:20px;text-align:center;color:#78838e;border:1px dashed #38414c;border-radius:12px;font-size:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:#1e2b27;border:1px solid #10b98166;color:#c7f7e4;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:20;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:none}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(480px,100%);background:#191e25;border:1px solid #39424d;border-radius:20px;padding:22px;box-shadow:0 25px 80px #000b}.modal h2{margin:0 0 15px;font-size:19px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.subnav button{background:#1b2027;border:1px solid #303944;padding:8px 12px;border-radius:10px;color:#aeb8c2}.subnav button.active{color:#b8f5de;border-color:#10b98166;background:#10b98114}
+@media(max-width:1050px){.dashboard-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.app{display:block}.sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:#101318f2}.brand,.nav-label,.side-bottom{display:none}.nav{display:flex;justify-content:space-around;gap:2px}.nav button{flex:1;justify-content:center;flex-direction:column;gap:2px;padding:7px 2px;font-size:9px}.nav .ico{font-size:17px}.nav button span:last-child{white-space:nowrap}main{padding:22px 14px 100px}.topbar{align-items:flex-start}.date-chip{display:none}.dashboard-grid,.section-grid{grid-template-columns:1fr}.span2{grid-column:auto}.field-grid{grid-template-columns:1fr 1fr}.card{padding:15px}.metric{font-size:25px}}
+@media(max-width:390px){.nav button span:last-child{font-size:8px}.field-grid{grid-template-columns:1fr}}
+
+.wardrobe-item{overflow:hidden;background:#10151b;border:1px solid #ffffff10;border-radius:14px}
+.wardrobe-item img{width:100%;height:145px;object-fit:cover;display:block;background:#222a31}
+.wardrobe-item .item-info{padding:10px}.wardrobe-item .item-info strong{display:block}
+.outfit-pick{display:flex;align-items:center;gap:9px;padding:8px;background:#ffffff06;border:1px solid #ffffff10;border-radius:11px}
+.outfit-pick img{width:42px;height:42px;object-fit:cover;border-radius:8px}
+.outfit-pick input{width:17px;flex:none}
+.idea-card,.packing-card{padding:12px;background:#ffffff05;border:1px solid #ffffff0d;border-radius:13px}
+.idea-steps{display:grid;gap:7px;margin-top:10px}.idea-step{display:flex;gap:8px;align-items:center}
+.idea-step input[type=checkbox]{flex:none}.idea-step span{flex:1}
+.mini-form{display:flex;gap:7px;margin-top:10px}.mini-form input{flex:1}
+.person-date{color:var(--amber);font-size:11px}
+
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">A</div><div>ATELIER<small>PERSONAL SYSTEM</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav" id="navigation">
+    <button class="active" data-page="dashboard"><span class="ico">◫</span><span>Dashboard</span></button>
+    <button data-page="school"><span class="ico">▤</span><span>Schule & Noten</span></button>
+    <button data-page="calendar"><span class="ico">▦</span><span>Wochenkalender</span></button>
+    <button data-page="routines"><span class="ico">◉</span><span>Routinen & Training</span></button>
+    <button data-page="wardrobe"><span class="ico">◇</span><span>Kleiderschrank</span></button>
+    <button data-page="business"><span class="ico">↗</span><span>Business & Ziele</span></button>
+  </nav>
+  <div class="side-bottom">DEIN ALLTAG. DEIN SYSTEM.<br><span style="color:#53606b">Lokale Speicherung aktiv</span></div>
+</aside>
+<main>
+<header class="topbar"><div><div class="eyebrow" id="eyebrow">PERSONAL OVERVIEW</div><h1 id="pageTitle">Dein Überblick.</h1></div><div class="top-actions"><div class="date-chip" id="todayLabel"></div><button class="btn" id="quickAdd">＋ Neuer Eintrag</button></div></header>
+
+<section class="page active" id="page-dashboard">
+  <div class="grid stats">
+    <article class="card"><div class="card-title">Offene Aufgaben</div><div class="metric" id="statTasks">0</div><div class="stat-foot">Aufgaben & Klausuren offen</div></article>
+    <article class="card"><div class="card-title">Nächste Klausur</div><div class="metric" id="statExam">—</div><div class="stat-foot" id="statExamName">Noch nichts geplant</div></article>
+    <article class="card"><div class="card-title">Wasser heute</div><div class="metric" id="statWater">0,0 L</div><div class="stat-foot">Tagesziel: 2,5 Liter</div></article>
+    <article class="card"><div class="card-title">Notenschnitt</div><div class="metric" id="statGrade">—</div><div class="stat-foot">Aus deinen eingetragenen Noten</div></article>
+  </div>
+  <div class="grid dashboard-grid">
+    <article class="card hero span2"><div class="quote">PROJECT YOU · DAILY EDITION</div><h2>Dein Leben ist dein<br>größtes Projekt.</h2><p>Ein klarer Kopf entsteht nicht durch mehr Tabs, sondern durch einen Ort für alles, was dir wichtig ist.</p><div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-go="school">Schule organisieren</button><button class="btn secondary small" data-go="routines">Routine öffnen</button></div></article>
+    <article class="card"><div class="card-head"><div class="card-title">Tagesenergie</div><span class="pill">CHECK-IN</span></div><div style="display:flex;align-items:center;gap:16px"><div class="ring" id="energyRing"><strong id="energyValue">75%</strong></div><div><strong>Wie läuft dein Tag?</strong><p class="tiny">Passe deinen Fokus an dein Energielevel an.</p></div></div><input id="energySlider" type="range" min="0" max="100" value="75" style="margin-top:15px"></article>
+    <article class="card"><div class="card-head"><div class="card-title">Heute im Fokus</div><span class="pill amber">TODAY</span></div><div class="task-list" id="todayTasks"></div></article>
+    <article class="card"><div class="card-head"><div class="card-title">Diese Woche</div><span class="tiny" id="weekLabel"></span></div><div id="weekOverview" class="list"></div></article>
+    <article class="card"><div class="card-head"><div class="card-title">Kleine Erfolge</div></div><div class="metric green" id="doneToday">0</div><div class="stat-foot">Erledigte Einträge heute</div><div class="progress"><span id="doneBar" style="width:0%"></span></div><div class="tiny">Jeder Haken zählt.</div></article>
+  </div>
+</section>
+
+<section class="page" id="page-school">
+  <div class="grid section-grid">
+    <article class="card"><div class="card-head"><div class="card-title">Klausur oder Aufgabe hinzufügen</div><span class="pill amber">SCHOOL</span></div>
+      <form id="examForm"><div class="field-grid">
+        <label>Art<select name="type"><option value="exam">Klausur</option><option value="homework">Hausaufgabe</option><option value="task">Lernaufgabe</option></select></label>
+        <label>Fach<input name="subject" required placeholder="z. B. Mathematik"></label>
+        <label style="grid-column:1/-1">Titel<input name="title" required placeholder="z. B. Analysis – Kapitel 3"></label>
+        <label>Prüfungs-/Fälligkeitsdatum<input name="date" type="date" required></label>
+        <label>Lernstart-Datum<input name="startDate" type="date"></label>
+      </div><div class="form-actions"><button class="btn" type="submit">＋ Eintrag speichern</button></div></form>
+    </article>
+    <article class="card"><div class="card-head"><div class="card-title">Dein Lernfortschritt</div></div><div class="metric" id="schoolProgress">0%</div><div class="progress"><span id="schoolProgressBar" style="width:0%"></span></div><p class="tiny" id="schoolProgressText">Noch keine Einträge vorhanden.</p><div class="list" id="upcomingList"></div></article>
+  </div>
+  <article class="card" style="margin-top:16px"><div class="card-head"><div class="card-title">Alle Einträge</div><span class="tiny" id="examCount">0 Einträge</span></div><div id="examList" class="list"></div></article>
+  <article class="card" style="margin-top:16px"><div class="card-head"><div class="card-title">Notenrechner</div><span class="pill">LIVE BERECHNUNG</span></div>
+    <form id="subjectForm" class="field-grid"><label>Fach hinzufügen<input name="name" required placeholder="z. B. Englisch"></label><label style="align-self:end"><button class="btn secondary" type="submit">＋ Fach hinzufügen</button></label></form>
+    <div id="gradeSubjects" style="margin-top:15px"></div><div class="card" style="margin-top:15px;background:#10151a"><div class="card-title">Gesamtschnitt</div><div class="metric green" id="overallGrade">—</div><div class="tiny">Gewichteter Mittelwert aller eingetragenen Noten</div></div>
+  </article>
+</section>
+
+<section class="page" id="page-calendar">
+  <article class="card"><div class="card-head"><div><div class="card-title">Deine Woche auf einen Blick</div><div class="tiny">Termine per Ziehen oder über „Verschieben“ neu zuordnen.</div></div><button class="btn small" id="calendarAdd">＋ Termin</button></div><div class="calendar" id="calendarGrid"></div></article>
+  <article class="card" style="margin-top:16px"><div class="card-title">Hinweis</div><p class="tiny">Neue Klausuren und Aufgaben werden automatisch im Kalender angezeigt. Beim Verschieben bleibt das ursprüngliche Datum erhalten, bis du einen neuen Tag auswählst; die Änderung wird sofort gespeichert.</p></article>
+</section>
+
+<section class="page" id="page-routines">
+  <div class="grid dashboard-grid">
+    <article class="card"><div class="card-head"><div class="card-title">Wasser-Tracker</div><span class="pill">2,5 L ZIEL</span></div><div class="metric" id="waterAmount">0,0 L</div><div class="progress"><span id="waterBar" style="width:0%"></span></div><div class="water-row" id="waterGlasses"></div><div class="form-actions"><button class="btn small" id="waterAdd">＋ 250 ml</button><button class="btn secondary small" id="waterReset">Zurücksetzen</button></div></article>
+    <article class="card"><div class="card-head"><div class="card-title">Skincare</div><span class="pill">DAILY CARE</span></div><div class="card-title" style="margin:10px 0">MORGENS</div><div id="morningChecks"></div><div class="card-title" style="margin:18px 0 10px">ABENDS</div><div id="eveningChecks"></div></article>
+    <article class="card"><div class="card-head"><div class="card-title">Ernährung & Wohlbefinden</div></div><div id="foodChecks"></div><p class="tiny">Ohne Bewertung – notiere einfach, was dir heute gutgetan hat.</p></article>
+    <article class="card span2"><div class="card-head"><div class="card-title">Trainings-Log</div><span class="pill">MOVEMENT</span></div><form id="workoutForm" class="field-grid"><label>Training<select name="name"><option>Ganzkörper</option><option>Oberkörper</option><option>Unterkörper</option><option>Cardio</option><option>Mobility / Stretching</option><option>Spaziergang</option><option>Eigenes Extra-Workout</option></select></label><label>Eigener Name (optional)<input name="custom" placeholder="z. B. Pilates"></label><label>Dauer in Minuten<input name="duration" type="number" min="1" max="600" value="30" required></label><label>Notiz<input name="note" placeholder="Wie hat es sich angefühlt?"></label></div><div class="form-actions"><button class="btn" type="submit">Training speichern</button></div></form><div id="workoutList" class="list" style="margin-top:15px"></div></article>
+  </div>
+</section>
+
+<section class="page" id="page-wardrobe">
+  <article class="card">
+    <div class="card-head"><div class="card-title">Neues Kleidungsstück</div><span class="pill">WARDROBE</span></div>
+    <form id="wardrobeForm">
+      <div class="field-grid">
+        <label>Name<input name="name" required maxlength="70" placeholder="z. B. Weißes Basic-Shirt"></label>
+        <label>Kategorie<select name="category" required><option>Oberteil</option><option>Hose</option><option>Schuhe</option><option>Jacke</option></select></label>
+        <label>Farbe<input name="color" maxlength="40" placeholder="z. B. Anthrazit"></label>
+        <label>Bild hochladen<input id="wardrobeImage" name="image" type="file" accept="image/*"></label>
+      </div>
+      <div class="tiny" id="imageStatus" style="margin-top:8px">Bilder werden vor dem Speichern verkleinert und komprimiert.</div>
+      <div class="form-actions"><button class="btn" type="submit">＋ Teil speichern</button></div>
+    </form>
+  </article>
+  <article class="card" style="margin-top:16px">
+    <div class="card-head"><div class="card-title">Deine Kleidungsstücke</div><span class="tiny" id="wardrobeCount">0 Teile</span></div>
+    <div id="wardrobeList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
+  </article>
+  <article class="card" style="margin-top:16px">
+    <div class="card-head"><div class="card-title">Outfit-Builder</div><span class="pill">MIX & MATCH</span></div>
+    <p class="tiny">Tippe die Teile an, die du kombinieren möchtest, und speichere dein Outfit.</p>
+    <div id="outfitPicker" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:12px 0"></div>
+    <form id="outfitForm" class="field-grid">
+      <label>Outfit-Name<input name="name" required maxlength="70" placeholder="z. B. Casual Monday"></label>
+      <label>Notiz<input name="note" maxlength="120" placeholder="Optional"></label>
+      <div><button class="btn" type="submit">Outfit speichern</button></div>
+    </form>
+    <div class="card-title" style="margin:22px 0 10px">Gespeicherte Outfits</div><div id="outfitList" class="list"></div>
+  </article>
+</section>
+
+<section class="page" id="page-business">
+  <div class="grid section-grid">
+    <article class="card"><div class="card-head"><div class="card-title">Ziel hinzufügen</div><span class="pill">VISION 2027</span></div><form id="goalForm"><div class="field-grid"><label style="grid-column:1/-1">Ziel<input name="title" required placeholder="z. B. Portfolio aufbauen"></label><label>Kategorie<select name="category"><option>Persönlich</option><option>Business</option><option>Finanzen</option><option>Schule</option><option>Kreativ</option></select></label><label>Termin<input name="date" type="date"></label></div><div class="form-actions"><button class="btn" type="submit">＋ Ziel speichern</button></div></form></article>
+    <article class="card"><div class="card-head"><div class="card-title">Fokus-Notiz</div></div><label>Was ist gerade wichtig?<textarea id="focusNote" rows="5" placeholder="Gedanken, Ideen und nächste Schritte …"></textarea></label><div class="tiny" style="margin-top:8px">Wird automatisch gespeichert.</div></article>
+  </div>
+  <article class="card" style="margin-top:16px"><div class="card-head"><div class="card-title">Deine Ziele</div></div><div id="goalList" class="list"></div></article>
+  <article class="card" style="margin-top:16px">
+    <div class="card-head"><div class="card-title">Ideen-Board</div><span class="pill">IDEA TO ACTION</span></div>
+    <form id="ideaForm" class="field-grid"><label>Neue Idee<input name="title" required maxlength="100" placeholder="z. B. Einen kleinen Shop starten"></label><label>Kategorie<select name="category"><option>Business</option><option>Persönlich</option><option>Kreativ</option><option>Schule</option><option>Sonstiges</option></select></label><div><button class="btn" type="submit">＋ Idee anlegen</button></div></form>
+    <div id="ideaList" class="list" style="margin-top:15px"></div>
+  </article>
+  <article class="card" style="margin-top:16px">
+    <div class="card-head"><div class="card-title">Sparziel-Rechner</div><span class="pill">SAVINGS</span></div>
+    <form id="savingsForm" class="field-grid">
+      <label>Aktueller Betrag (€)<input name="current" type="number" min="0" step="0.01" required></label>
+      <label>Zielbetrag (€)<input name="target" type="number" min="0.01" step="0.01" required></label>
+      <div><button class="btn" type="submit">Beträge speichern</button></div>
+    </form>
+    <div style="display:flex;justify-content:space-between;gap:12px;margin-top:18px"><strong id="savingsCurrent">0,00 €</strong><span class="tiny" id="savingsPercent">0 % erreicht</span><strong id="savingsTarget">1.000,00 €</strong></div>
+    <div class="progress" style="height:12px"><span id="savingsBar" style="width:0%"></span></div>
+    <div class="tiny" id="savingsRemaining">Noch 1.000,00 € bis zum Ziel.</div>
+  </article>
+  <article class="card" style="margin-top:16px">
+    <div class="card-head"><div class="card-title">Freunde & Geburtstage</div><span class="pill">PEOPLE</span></div>
+    <form id="friendForm" class="field-grid">
+      <label>Name<input name="name" required maxlength="70" placeholder="Name"></label>
+      <label>Geburtstag<input name="birthday" type="date" required></label>
+      <label>Notiz<input name="note" maxlength="120" placeholder="z. B. Lieblingsblumen"></label>
+      <div style="align-self:end"><button class="btn" type="submit">＋ Person hinzufügen</button></div>
+    </form>
+    <div id="friendList" class="list" style="margin-top:15px"></div>
+  </article>
+  <article class="card" style="margin-top:16px">
+    <div class="card-head"><div class="card-title">Packlisten</div><span class="pill">TRAVEL & PLANS</span></div>
+    <form id="packingForm" class="field-grid"><label>Name der Packliste<input name="name" required maxlength="70" placeholder="z. B. Wochenendtrip"></label><div style="align-self:end"><button class="btn" type="submit">＋ Packliste erstellen</button></div></form>
+    <div id="packingList" class="list" style="margin-top:15px"></div>
+  </article>
+</section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="moveModal"><div class="modal"><h2>Termin verschieben</h2><p class="tiny" id="moveName"></p><label>Neues Datum<input id="moveDate" type="date"></label><div class="modal-actions"><button class="btn secondary" id="moveCancel">Abbrechen</button><button class="btn" id="moveSave">Änderung speichern</button></div></div></div>
+
+<div class="modal-backdrop" id="ideaModal"><div class="modal">
+  <h2 id="ideaModalTitle">Ideen-Checkliste</h2><p class="tiny">Teile deine Idee in kleine, machbare Schritte auf.</p>
+  <form id="ideaStepForm" class="mini-form"><input name="step" required maxlength="120" placeholder="Nächsten Schritt hinzufügen"><button class="btn small" type="submit">＋</button></form>
+  <div id="ideaStepList" class="idea-steps" style="margin-top:14px"></div>
+  <div class="modal-actions"><button class="btn secondary" id="ideaModalClose" type="button">Schließen</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const STORAGE_KEY="atelier_life_dashboard_v1";
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const defaultState=()=>({exams:[],subjects:[],water:{date:today(),glasses:0},checks:{date:today(),morning:{},evening:{},food:{}},workouts:[],wardrobe:[],outfits:[],goals:[],ideas:[],savings:{current:0,target:1000},friends:[],packingLists:[],focusNote:"",energy:75});
+let state=loadState();
+function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);return {...defaultState(),...parsed, savings:{...defaultState().savings,...(parsed.savings||{})}, outfits:parsed.outfits||[], ideas:parsed.ideas||[], friends:parsed.friends||[], packingLists:parsed.packingLists||[]} }}catch(e){console.warn("Gespeicherte Daten konnten nicht gelesen werden.",e)}return defaultState()}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDate(d){if(!d)return "Kein Datum";return new Date(d+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})}
+function daysUntil(d){return Math.ceil((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000)}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2200)}
+function resetDaily(){if(state.water.date!==today())state.water={date:today(),glasses:0};if(state.checks.date!==today())state.checks={date:today(),morning:{},evening:{},food:{}}}
+const pages={dashboard:["PERSONAL OVERVIEW","Dein Überblick."],school:["LEARN & GROW","Schule & Noten."],calendar:["WEEKLY PLANNER","Deine Woche."],routines:["DAILY WELLNESS","Routinen & Training."],wardrobe:["PERSONAL STYLE","Kleiderschrank."],business:["VISION & PROGRESS","Business & Ziele."]};
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("#navigation button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.getElementById("eyebrow").textContent=pages[name][0];document.getElementById("pageTitle").textContent=pages[name][1];}
+document.getElementById("navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long"});
+document.getElementById("weekLabel").textContent=new Date().toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+function addExam(data){state.exams.push({id:uid(),type:data.type,subject:data.subject.trim(),title:data.title.trim(),date:data.date,startDate:data.startDate||"",done:false,created:Date.now()});save();toast("Eintrag gespeichert und im Kalender ergänzt.")}
+document.getElementById("examForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);addExam(Object.fromEntries(f));e.target.reset()});
+function renderExams(){const list=document.getElementById("examList");const items=[...state.exams].sort((a,b)=>a.date.localeCompare(b.date));document.getElementById("examCount").textContent=items.length+" Einträge";if(!items.length){list.innerHTML='<div class="empty">Noch keine Klausuren oder Aufgaben eingetragen.</div>'}else list.innerHTML=items.map(x=>{const n=daysUntil(x.date),label=n<0?"Überfällig":n===0?"Heute":`in ${n} Tagen`;return `<div class="list-row"><input type="checkbox" data-exam-done="${x.id}" ${x.done?"checked":""} aria-label="Erledigt"><div class="grow"><strong style="${x.done?"text-decoration:line-through;color:#7a8490":""}">${esc(x.title)}</strong><small>${esc(x.subject)} · ${x.type==="exam"?"Klausur":x.type==="homework"?"Hausaufgabe":"Lernaufgabe"} · ${fmtDate(x.date)}${x.startDate?" · Lernstart "+fmtDate(x.startDate):""}</small></div><span class="pill ${x.type==="exam"?"amber":"gray"}">${label}</span><button class="icon-action" data-delete-exam="${x.id}" aria-label="Löschen">✕</button></div>`}).join("");
+const upcoming=items.filter(x=>!x.done&&daysUntil(x.date)>=0).slice(0,3);document.getElementById("upcomingList").innerHTML=upcoming.length?upcoming.map(x=>`<div class="list-row"><span class="dot ${x.type==="exam"?"amber":""}"></span><div class="grow"><strong>${esc(x.subject)}</strong><small>${esc(x.title)}</small></div><span class="tiny">${daysUntil(x.date)} T.</span></div>`).join(""):'<div class="empty">Keine anstehenden Einträge.</div>';
+const done=items.filter(x=>x.done).length,pct=items.length?Math.round(done/items.length*100):0;document.getElementById("schoolProgress").textContent=pct+"%";document.getElementById("schoolProgressBar").style.width=pct+"%";document.getElementById("schoolProgressText").textContent=`${done} von ${items.length} Einträgen erledigt.`}
+document.getElementById("examList").addEventListener("change",e=>{const id=e.target.dataset.examDone;if(id){const x=state.exams.find(v=>v.id===id);if(x)x.done=e.target.checked;save()}});
+document.getElementById("examList").addEventListener("click",e=>{const id=e.target.dataset.deleteExam;if(id){state.exams=state.exams.filter(x=>x.id!==id);save();toast("Eintrag gelöscht.")}});
+document.getElementById("subjectForm").addEventListener("submit",e=>{e.preventDefault();const name=new FormData(e.target).get("name").trim();if(state.subjects.some(s=>s.name.toLowerCase()===name.toLowerCase()))return toast("Dieses Fach gibt es bereits.");state.subjects.push({id:uid(),name,grades:[]});e.target.reset();save();toast("Fach hinzugefügt.")});
+function gradeAverage(s){const valid=s.grades.filter(g=>Number.isFinite(+g.grade)&&+g.weight>0);const total=valid.reduce((a,g)=>a+(+g.weight),0);return total?valid.reduce((a,g)=>a+(+g.grade)*(+g.weight),0)/total:null}
+function renderGrades(){const root=document.getElementById("gradeSubjects");if(!state.subjects.length)root.innerHTML='<div class="empty">Füge ein Fach hinzu, um Noten einzutragen.</div>';else root.innerHTML=state.subjects.map(s=>{const avg=gradeAverage(s);return `<div class="card" style="padding:14px;margin:10px 0;background:#11161c"><div class="card-head"><strong>${esc(s.name)}</strong><span class="pill">${avg===null?"Noch keine Noten":"Schnitt "+avg.toFixed(2).replace(".",",")}</span><button class="icon-action" data-delete-subject="${s.id}">Fach löschen</button></div><div class="table-wrap"><table><thead><tr><th>Note</th><th>Gewichtung %</th><th></th></tr></thead><tbody>${s.grades.map(g=>`<tr><td>${Number(g.grade).toLocaleString("de-DE")}</td><td>${g.weight}%</td><td><button class="icon-action" data-delete-grade="${s.id}:${g.id}">Entfernen</button></td></tr>`).join("")}</tbody></table></div><form class="grade-form field-grid" data-subject="${s.id}"><label>Note (z. B. 2,0)<input name="grade" type="number" min="1" max="6" step=".1" required></label><label>Gewichtung in %<input name="weight" type="number" min="1" max="100" value="50" required></label><div><button class="btn secondary small" type="submit">＋ Note eintragen</button></div></form></div>`}).join("");
+const avgs=state.subjects.map(gradeAverage).filter(x=>x!==null);document.getElementById("overallGrade").textContent=avgs.length?(avgs.reduce((a,b)=>a+b,0)/avgs.length).toFixed(2).replace(".",","):"—"}
+document.getElementById("gradeSubjects").addEventListener("submit",e=>{if(!e.target.matches(".grade-form"))return;e.preventDefault();const s=state.subjects.find(x=>x.id===e.target.dataset.subject),f=new FormData(e.target);if(s){s.grades.push({id:uid(),grade:Number(f.get("grade")),weight:Number(f.get("weight"))});save();toast("Note eingetragen.")}});
+document.getElementById("gradeSubjects").addEventListener("click",e=>{const sid=e.target.dataset.deleteSubject;if(sid){state.subjects=state.subjects.filter(s=>s.id!==sid);save()}const g=e.target.dataset.deleteGrade;if(g){const [sId,gId]=g.split(":");const s=state.subjects.find(x=>x.id===sId);if(s)s.grades=s.grades.filter(x=>x.id!==gId);save()}});
+function startOfWeek(d){const x=new Date(d+"T12:00:00"),day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function renderCalendar(){const start=startOfWeek(today()),names=["Mo","Di","Mi","Do","Fr","Sa","So"],root=document.getElementById("calendarGrid");root.innerHTML="";for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=dateKey(d),day=document.createElement("div");day.className="day"+(key===today()?" today":"");day.dataset.day=key;const evs=state.exams.filter(x=>x.date===key);day.innerHTML=`<div class="day-head"><strong>${names[i]}</strong><small>${d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</small></div>`+(evs.length?evs.map(x=>`<div class="event ${x.type==="exam"?"exam":""}" draggable="true" data-event="${x.id}"><span class="ev-title">${esc(x.title)}</span><span class="ev-meta">${esc(x.subject)}${x.done?" · erledigt":""}</span><div class="event-actions"><button class="icon-action" data-move="${x.id}">↔ Verschieben</button><button class="icon-action" data-calendar-done="${x.id}">${x.done?"↶":"✓"}</button></div></div>`).join(""):'<div class="tiny" style="opacity:.5">Keine Termine</div>');root.appendChild(day)}
+root.querySelectorAll(".event").forEach(el=>{el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",el.dataset.event);e.dataTransfer.effectAllowed="move"});});root.querySelectorAll(".day").forEach(day=>{day.addEventListener("dragover",e=>{e.preventDefault();day.style.borderColor="#10b981"});day.addEventListener("dragleave",()=>day.style.borderColor="");day.addEventListener("drop",e=>{e.preventDefault();day.style.borderColor="";moveEvent(e.dataTransfer.getData("text/plain"),day.dataset.day)})})}
+let movingId=null;function openMove(id){const x=state.exams.find(v=>v.id===id);if(!x)return;movingId=id;document.getElementById("moveName").textContent=x.subject+" · "+x.title;document.getElementById("moveDate").value=x.date;document.getElementById("moveModal").classList.add("open")}
+function moveEvent(id,date){const x=state.exams.find(v=>v.id===id);if(!x||!date)return;x.date=date;save();toast("Termin verschoben.")}
+document.getElementById("calendarGrid").addEventListener("click",e=>{const id=e.target.dataset.move;if(id)openMove(id);const done=e.target.dataset.calendarDone;if(done){const x=state.exams.find(v=>v.id===done);if(x)x.done=!x.done;save()}});
+document.getElementById("moveCancel").onclick=()=>document.getElementById("moveModal").classList.remove("open");
+document.getElementById("moveSave").onclick=()=>{moveEvent(movingId,document.getElementById("moveDate").value);document.getElementById("moveModal").classList.remove("open")};
+document.getElementById("moveModal").addEventListener("click",e=>{if(e.target.id==="moveModal")e.currentTarget.classList.remove("open")});
+document.getElementById("calendarAdd").onclick=()=>{showPage("school");document.querySelector('#examForm [name="date"]').focus()};
+document.getElementById("quickAdd").onclick=()=>{const active=document.querySelector(".page.active").id.replace("page-","");if(active==="school"||active==="calendar"){showPage("school");document.querySelector('#examForm [name="subject"]').focus()}else if(active==="routines"){document.getElementById("workoutForm").scrollIntoView({behavior:"smooth"})}else if(active==="wardrobe"){showPage("wardrobe");document.querySelector('#wardrobeForm [name="name"]').focus()}else{showPage("business");document.querySelector('#goalForm [name="title"]').focus()}};
+const routineDefs={morning:["Gesicht reinigen","Feuchtigkeitspflege","Sonnenschutz"],evening:["Gesicht reinigen","Pflege auftragen","Abendroutine abschließen"],food:["Ausgewogene Mahlzeit","Obst oder Gemüse","Ausreichend Pausen gemacht"]};
+function renderChecks(){for(const key of Object.keys(routineDefs)){const root=document.getElementById(key==="morning"?"morningChecks":key==="evening"?"eveningChecks":"foodChecks");root.innerHTML=routineDefs[key].map((t,i)=>`<label class="checkline"><input type="checkbox" data-check="${key}:${i}" ${state.checks[key][i]?"checked":""}><span>${t}</span></label>`).join("")}}
+document.addEventListener("change",e=>{const k=e.target.dataset.check;if(k){const [group,index]=k.split(":");state.checks[group][index]=e.target.checked;save()}});
+function renderWater(){const count=Math.min(10,state.water.glasses);document.getElementById("waterAmount").textContent=(state.water.glasses*.25).toFixed(2).replace(".",",")+" L";document.getElementById("statWater").textContent=(state.water.glasses*.25).toFixed(1).replace(".",",")+" L";document.getElementById("waterBar").style.width=Math.min(100,state.water.glasses/10*100)+"%";document.getElementById("waterGlasses").innerHTML=Array.from({length:10},(_,i)=>`<button class="glass" style="--fill:${i<count?100:0}%" data-glass="${i}" aria-label="${i+1}. Glas ${i<count?"gefüllt":"leer"}"></button>`).join("")}
+document.getElementById("waterAdd").onclick=()=>{state.water.glasses=Math.min(10,state.water.glasses+1);save()};
+document.getElementById("waterReset").onclick=()=>{state.water.glasses=0;save()};
+document.getElementById("waterGlasses").addEventListener("click",e=>{if(e.target.dataset.glass!==undefined){state.water.glasses=Number(e.target.dataset.glass)+1;save()}});
+document.getElementById("workoutForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));state.workouts.unshift({id:uid(),date:today(),name:f.custom.trim()||f.name,duration:Number(f.duration),note:f.note.trim()});e.target.reset();save();toast("Training gespeichert.")});
+function renderWorkouts(){const root=document.getElementById("workoutList");root.innerHTML=state.workouts.length?state.workouts.slice(0,12).map(w=>`<div class="list-row"><span class="dot"></span><div class="grow"><strong>${esc(w.name)}</strong><small>${fmtDate(w.date)} · ${w.duration} Minuten ${w.note?"· "+esc(w.note):""}</small></div><button class="icon-action" data-delete-workout="${w.id}">✕</button></div>`).join(""):'<div class="empty">Noch kein Training protokolliert.</div>'}
+document.getElementById("workoutList").addEventListener("click",e=>{const id=e.target.dataset.deleteWorkout;if(id){state.workouts=state.workouts.filter(w=>w.id!==id);save()}});
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    if(!file || !file.type.startsWith("image/")){reject(new Error("Bitte eine Bilddatei auswählen."));return;}
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Die Bilddatei konnte nicht gelesen werden."));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error("Das Bildformat konnte nicht verarbeitet werden."));
+      img.onload=()=>{
+        const maxSide=720,scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        const ctx=canvas.getContext("2d");
+        if(!ctx){reject(new Error("Bildkomprimierung ist in diesem Browser nicht verfügbar."));return;}
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        let quality=.76,data=canvas.toDataURL("image/jpeg",quality);
+        while(data.length>420000&&quality>.35){quality-=.08;data=canvas.toDataURL("image/jpeg",quality);}
+        if(data.length>520000){reject(new Error("Das Bild ist auch komprimiert noch zu groß. Bitte ein kleineres Bild wählen."));return;}
+        resolve(data);
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+let wardrobePendingImage="";
+document.getElementById("wardrobeImage").addEventListener("change",async e=>{
+  const file=e.target.files[0],submit=document.querySelector('#wardrobeForm button[type="submit"]');wardrobePendingImage="";
+  if(!file){submit.disabled=false;document.getElementById("imageStatus").textContent="Kein Bild ausgewählt.";return;}
+  submit.disabled=true;document.getElementById("imageStatus").textContent="Bild wird komprimiert …";
+  try{wardrobePendingImage=await compressImage(file);document.getElementById("imageStatus").textContent="Bild bereit – komprimiert.";toast("Bild erfolgreich komprimiert.");}
+  catch(err){e.target.value="";document.getElementById("imageStatus").textContent=err.message;toast(err.message);}
+  finally{submit.disabled=false;}
+});
+document.getElementById("wardrobeForm").addEventListener("submit",e=>{
+  e.preventDefault();if(document.querySelector('#wardrobeForm button[type="submit"]').disabled)return;
+  const f=Object.fromEntries(new FormData(e.target));
+  const item={id:uid(),name:f.name.trim(),category:f.category,color:f.color.trim(),image:wardrobePendingImage};
+  try{state.wardrobe.push(item);localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+  catch(err){state.wardrobe.pop();toast("Speicher voll. Entferne einige Bilder oder wähle ein kleineres Bild.");return;}
+  e.target.reset();wardrobePendingImage="";document.getElementById("imageStatus").textContent="Bilder werden vor dem Speichern verkleinert und komprimiert.";renderAll();toast("Kleidungsstück gespeichert.");
+});
+let selectedOutfitItems=new Set();
+function renderWardrobe(){
+  document.getElementById("wardrobeCount").textContent=state.wardrobe.length+" Teile";
+  const list=document.getElementById("wardrobeList");
+  list.innerHTML=state.wardrobe.length?state.wardrobe.map(w=>`<div class="wardrobe-item">${w.image?`<img src="${w.image}" alt="${esc(w.name)}">`:'<div style="height:145px;display:grid;place-items:center;background:#202730;color:#78838e;font-size:30px">◇</div>'}<div class="item-info"><strong>${esc(w.name)}</strong><small class="muted">${esc(w.category)} · ${esc(w.color||"Keine Farbe")}</small><div style="margin-top:8px"><button class="icon-action" data-delete-wardrobe="${w.id}">Teil löschen</button></div></div></div>`).join(""):'<div class="empty">Dein digitaler Kleiderschrank ist noch leer.</div>';
+  document.getElementById("outfitPicker").innerHTML=state.wardrobe.length?state.wardrobe.map(w=>`<label class="outfit-pick"><input type="checkbox" data-outfit-pick="${w.id}" ${selectedOutfitItems.has(w.id)?"checked":""}>${w.image?`<img src="${w.image}" alt="">`:'<span style="font-size:24px">◇</span>'}<span><strong>${esc(w.name)}</strong><small class="muted" style="display:block">${esc(w.category)}</small></span></label>`).join(""):'<div class="empty">Füge zuerst Kleidungsstücke hinzu.</div>';
+  document.getElementById("outfitList").innerHTML=state.outfits.length?state.outfits.map(o=>`<div class="list-row"><div class="grow"><strong>${esc(o.name)}</strong><small>${o.items.map(id=>{const w=state.wardrobe.find(x=>x.id===id);return w?esc(w.name):""}).filter(Boolean).join(" · ")||"Keine Teile mehr vorhanden"}${o.note?" · "+esc(o.note):""}</small></div><button class="icon-action" data-delete-outfit="${o.id}">Löschen</button></div>`).join(""):'<div class="empty">Noch keine Outfits gespeichert.</div>';
+}
+document.getElementById("wardrobeList").addEventListener("click",e=>{const id=e.target.dataset.deleteWardrobe;if(id){state.wardrobe=state.wardrobe.filter(w=>w.id!==id);state.outfits.forEach(o=>o.items=o.items.filter(x=>x!==id));selectedOutfitItems.delete(id);save();toast("Kleidungsstück gelöscht.");}});
+document.getElementById("outfitPicker").addEventListener("change",e=>{const id=e.target.dataset.outfitPick;if(!id)return;if(e.target.checked)selectedOutfitItems.add(id);else selectedOutfitItems.delete(id)});
+document.getElementById("outfitForm").addEventListener("submit",e=>{e.preventDefault();if(!selectedOutfitItems.size)return toast("Wähle mindestens ein Kleidungsstück aus.");const f=Object.fromEntries(new FormData(e.target));state.outfits.push({id:uid(),name:f.name.trim(),note:f.note.trim(),items:[...selectedOutfitItems]});selectedOutfitItems.clear();e.target.reset();save();toast("Outfit gespeichert.");});
+document.getElementById("outfitList").addEventListener("click",e=>{const id=e.target.dataset.deleteOutfit;if(id){state.outfits=state.outfits.filter(o=>o.id!==id);save();}});
+document.getElementById("goalForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));state.goals.push({id:uid(),...f,done:false});e.target.reset();save();toast("Ziel gespeichert.")});
+function renderGoals(){document.getElementById("goalList").innerHTML=state.goals.length?state.goals.map(g=>`<div class="list-row"><input type="checkbox" data-goal-done="${g.id}" ${g.done?"checked":""}><div class="grow"><strong style="${g.done?"text-decoration:line-through;color:#7a8490":""}">${esc(g.title)}</strong><small>${esc(g.category)}${g.date?" · "+fmtDate(g.date):""}</small></div><button class="icon-action" data-delete-goal="${g.id}">✕</button></div>`).join(""):'<div class="empty">Noch keine Ziele festgehalten.</div>'}
+document.getElementById("goalList").addEventListener("change",e=>{const id=e.target.dataset.goalDone;if(id){const g=state.goals.find(x=>x.id===id);if(g)g.done=e.target.checked;save()}});
+document.getElementById("goalList").addEventListener("click",e=>{const id=e.target.dataset.deleteGoal;if(id){state.goals=state.goals.filter(g=>g.id!==id);save()}});
+document.getElementById("ideaForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const idea={id:uid(),title:f.title.trim(),category:f.category,steps:[],created:Date.now()};
+  state.ideas.unshift(idea);save();e.target.reset();openIdea(idea.id);toast("Idee angelegt – Checkliste geöffnet.");
+});
+let activeIdeaId=null;
+function openIdea(id){
+  const idea=state.ideas.find(x=>x.id===id);if(!idea)return;activeIdeaId=id;
+  document.getElementById("ideaModalTitle").textContent=idea.title;
+  renderIdeaSteps();document.getElementById("ideaModal").classList.add("open");
+}
+function renderIdeaSteps(){
+  const idea=state.ideas.find(x=>x.id===activeIdeaId);const root=document.getElementById("ideaStepList");if(!idea)return;
+  root.innerHTML=idea.steps.length?idea.steps.map(st=>`<label class="idea-step"><input type="checkbox" data-idea-step-done="${st.id}" ${st.done?"checked":""}><span style="${st.done?"text-decoration:line-through;color:#77818d":""}">${esc(st.text)}</span><button type="button" class="icon-action" data-idea-step-delete="${st.id}">✕</button></label>`).join(""):'<div class="empty">Noch keine Schritte. Füge deinen ersten Schritt hinzu.</div>';
+}
+document.getElementById("ideaStepForm").addEventListener("submit",e=>{
+  e.preventDefault();const idea=state.ideas.find(x=>x.id===activeIdeaId);if(!idea)return;
+  const textValue=new FormData(e.target).get("step").trim();if(!textValue)return;
+  idea.steps.push({id:uid(),text:textValue,done:false});e.target.reset();save();renderIdeaSteps();
+});
+document.getElementById("ideaStepList").addEventListener("change",e=>{
+  const id=e.target.dataset.ideaStepDone;if(!id)return;const idea=state.ideas.find(x=>x.id===activeIdeaId);const step=idea?.steps.find(x=>x.id===id);if(step){step.done=e.target.checked;save();renderIdeaSteps();}
+});
+document.getElementById("ideaStepList").addEventListener("click",e=>{
+  const id=e.target.dataset.ideaStepDelete;if(!id)return;const idea=state.ideas.find(x=>x.id===activeIdeaId);if(idea){idea.steps=idea.steps.filter(x=>x.id!==id);save();renderIdeaSteps();}
+});
+document.getElementById("ideaModalClose").onclick=()=>document.getElementById("ideaModal").classList.remove("open");
+document.getElementById("ideaModal").addEventListener("click",e=>{if(e.target.id==="ideaModal")e.currentTarget.classList.remove("open")});
+function renderIdeas(){
+  const root=document.getElementById("ideaList");root.innerHTML=state.ideas.length?state.ideas.map(i=>{const done=i.steps.filter(x=>x.done).length;return `<div class="idea-card"><div style="display:flex;align-items:center;gap:10px"><div class="grow"><strong>${esc(i.title)}</strong><small class="muted" style="display:block">${esc(i.category)} · ${done}/${i.steps.length} Schritte erledigt</small></div><button class="btn secondary small" data-open-idea="${i.id}">Checkliste öffnen</button><button class="icon-action" data-delete-idea="${i.id}">✕</button></div><div class="progress"><span style="width:${i.steps.length?done/i.steps.length*100:0}%"></span></div></div>`}).join(""):'<div class="empty">Dein Ideen-Board ist noch leer.</div>';
+}
+document.getElementById("ideaList").addEventListener("click",e=>{
+  const open=e.target.dataset.openIdea;if(open)openIdea(open);
+  const del=e.target.dataset.deleteIdea;if(del){state.ideas=state.ideas.filter(x=>x.id!==del);if(activeIdeaId===del)document.getElementById("ideaModal").classList.remove("open");save();}
+});
+document.getElementById("savingsForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=new FormData(e.target);const current=Math.max(0,Number(f.get("current"))),target=Math.max(.01,Number(f.get("target")));
+  state.savings={current,target};save();toast("Sparziel aktualisiert.");
+});
+function renderSavings(){
+  const current=Math.max(0,Number(state.savings.current)||0),target=Math.max(.01,Number(state.savings.target)||1000),pct=Math.min(100,current/target*100),remaining=Math.max(0,target-current);
+  document.getElementById("savingsCurrent").textContent=current.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+  document.getElementById("savingsTarget").textContent=target.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+  document.getElementById("savingsPercent").textContent=pct.toFixed(1).replace(".",",")+" % erreicht";
+  document.getElementById("savingsBar").style.width=pct+"%";
+  document.getElementById("savingsRemaining").textContent=remaining===0?"Ziel erreicht – stark!":"Noch "+remaining.toLocaleString("de-DE",{style:"currency",currency:"EUR"})+" bis zum Ziel.";
+  const form=document.getElementById("savingsForm");form.elements.current.value=current;form.elements.target.value=target;
+}
+document.getElementById("friendForm").addEventListener("submit",e=>{
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));state.friends.push({id:uid(),name:f.name.trim(),birthday:f.birthday,note:f.note.trim()});e.target.reset();save();toast("Person gespeichert.");
+});
+function nextBirthday(date){
+  const parts=date.split("-").map(Number),now=new Date(),year=now.getFullYear();let next=new Date(year,parts[1]-1,parts[2],12);
+  const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0);if(next<start)next=new Date(year+1,parts[1]-1,parts[2],12);
+  return Math.round((next-start)/86400000);
+}
+function renderFriends(){
+  const root=document.getElementById("friendList");const items=[...state.friends].sort((a,b)=>nextBirthday(a.birthday)-nextBirthday(b.birthday));
+  root.innerHTML=items.length?items.map(f=>{const days=nextBirthday(f.birthday),date=new Date(f.birthday+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"long"});return `<div class="list-row"><div class="grow"><strong>${esc(f.name)}</strong><small>${esc(f.note||"Keine Notiz")} · <span class="person-date">${date} · ${days===0?"Heute":`in ${days} Tagen`}</span></small></div><button class="icon-action" data-delete-friend="${f.id}">Löschen</button></div>`}).join(""):'<div class="empty">Noch keine Geburtstage eingetragen.</div>';
+}
+document.getElementById("friendList").addEventListener("click",e=>{const id=e.target.dataset.deleteFriend;if(id){state.friends=state.friends.filter(x=>x.id!==id);save();}});
+document.getElementById("packingForm").addEventListener("submit",e=>{
+  e.preventDefault();const name=new FormData(e.target).get("name").trim();state.packingLists.unshift({id:uid(),name,items:[]});e.target.reset();save();toast("Packliste erstellt.");
+});
+function renderPacking(){
+  const root=document.getElementById("packingList");root.innerHTML=state.packingLists.length?state.packingLists.map(list=>`<div class="packing-card"><div style="display:flex;align-items:center;gap:8px"><strong class="grow">${esc(list.name)}</strong><button class="icon-action" data-delete-packing="${list.id}">Liste löschen</button></div><div class="idea-steps">${list.items.map(item=>`<label class="idea-step"><input type="checkbox" data-pack-done="${list.id}:${item.id}" ${item.done?"checked":""}><span style="${item.done?"text-decoration:line-through;color:#77818d":""}">${esc(item.text)}</span><button type="button" class="icon-action" data-pack-delete="${list.id}:${item.id}">✕</button></label>`).join("")||'<div class="tiny">Noch keine Gegenstände.</div>'}</div><form class="mini-form pack-add-form" data-pack-list="${list.id}"><input name="item" required maxlength="100" placeholder="Gegenstand hinzufügen"><button class="btn small" type="submit">＋</button></form></div>`).join(""):'<div class="empty">Erstelle eine Packliste für deinen nächsten Ausflug.</div>';
+}
+document.getElementById("packingList").addEventListener("submit",e=>{
+  if(!e.target.matches(".pack-add-form"))return;e.preventDefault();const list=state.packingLists.find(x=>x.id===e.target.dataset.packList);const value=new FormData(e.target).get("item").trim();if(list&&value){list.items.push({id:uid(),text:value,done:false});save();}
+});
+document.getElementById("packingList").addEventListener("change",e=>{
+  const value=e.target.dataset.packDone;if(!value)return;const [lid,iid]=value.split(":");const list=state.packingLists.find(x=>x.id===lid),item=list?.items.find(x=>x.id===iid);if(item){item.done=e.target.checked;save();}
+});
+document.getElementById("packingList").addEventListener("click",e=>{
+  const del=e.target.dataset.deletePacking;if(del){state.packingLists=state.packingLists.filter(x=>x.id!==del);save();return;}
+  const value=e.target.dataset.packDelete;if(value){const [lid,iid]=value.split(":");const list=state.packingLists.find(x=>x.id===lid);if(list){list.items=list.items.filter(x=>x.id!==iid);save();}}
+});
+function renderBusinessExtras(){renderIdeas();renderSavings();renderFriends();renderPacking();}
+document.getElementById("focusNote").addEventListener("input",e=>{state.focusNote=e.target.value;localStorage.setItem(STORAGE_KEY,JSON.stringify(state))});
+document.getElementById("energySlider").addEventListener("input",e=>{state.energy=Number(e.target.value);document.getElementById("energyValue").textContent=state.energy+"%";document.getElementById("energyRing").style.setProperty("--value",state.energy+"%");localStorage.setItem(STORAGE_KEY,JSON.stringify(state))});
+function renderDashboard(){const open=state.exams.filter(x=>!x.done);document.getElementById("statTasks").textContent=open.length;const next=open.filter(x=>x.type==="exam"&&daysUntil(x.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];document.getElementById("statExam").textContent=next?daysUntil(next.date)+" T.":"—";document.getElementById("statExamName").textContent=next?next.subject+" · "+fmtDate(next.date):"Keine Klausur geplant";const avgs=state.subjects.map(gradeAverage).filter(x=>x!==null);document.getElementById("statGrade").textContent=avgs.length?(avgs.reduce((a,b)=>a+b,0)/avgs.length).toFixed(2).replace(".",","):"—";
+const due=open.filter(x=>x.date===today());document.getElementById("todayTasks").innerHTML=due.length?due.map(x=>`<label class="task"><input type="checkbox" data-dash-done="${x.id}"><span class="task-text">${esc(x.title)}<small>${esc(x.subject)}</small></span></label>`).join(""):'<div class="empty">Heute ist noch nichts eingetragen.</div>';
+const weekStart=startOfWeek(today()),weekItems=state.exams.filter(x=>{const d=new Date(x.date+"T12:00:00");return d>=weekStart&&d<new Date(weekStart.getTime()+7*86400000)});document.getElementById("weekOverview").innerHTML=weekItems.length?weekItems.slice(0,4).map(x=>`<div class="list-row"><span class="dot ${x.type==="exam"?"amber":""}"></span><div class="grow"><strong>${esc(x.subject)}</strong><small>${fmtDate(x.date)} · ${esc(x.title)}</small></div></div>`).join(""):'<div class="empty">Deine Woche ist noch frei.</div>';
+const done=state.exams.filter(x=>x.done&&x.date===today()).length;document.getElementById("doneToday").textContent=done;document.getElementById("doneBar").style.width=Math.min(100,done*20)+"%";
+document.getElementById("energySlider").value=state.energy;document.getElementById("energyValue").textContent=state.energy+"%";document.getElementById("energyRing").style.setProperty("--value",state.energy+"%")}
+document.getElementById("todayTasks").addEventListener("change",e=>{const id=e.target.dataset.dashDone;if(id){const x=state.exams.find(v=>v.id===id);if(x)x.done=true;save()}});
+function renderAll(){resetDaily();renderExams();renderGrades();renderCalendar();renderChecks();renderWater();renderWorkouts();renderWardrobe();renderGoals();renderBusinessExtras();renderDashboard();document.getElementById("focusNote").value=state.focusNote}
+renderAll();
+</script>
+</body>
+</html>
